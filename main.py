@@ -1,25 +1,37 @@
-"""The Printer's Defence, variant 2: the label sheet defence."""
+"""The Printer's Defence: one first-person excuse, written to the output file."""
 
 from pathlib import Path
 
-ENTRY = (
-    "I didn't jam for fun: someone loaded 30 label sheets upside down, "
-    "so now I'm wearing your deadline as a name badge that says, "
-    "'Hello, I'm late.'"
+FRAGMENTS = (
+    "I printed 312 birthday cards, 96 boarding passes and a 40-page",
+    "report nobody opened. Five minutes to the deadline you asked",
+    "for a page that mattered, so I panicked, jammed, and kept it.",
 )
 
 
-def main() -> None:
-    assert 1 <= len(ENTRY) <= 200
-    assert "\n" not in ENTRY
-    output = Path("/output/entry.txt")
+def compose() -> str:
+    line = " ".join(FRAGMENTS)
+    if not 1 <= len(line) <= 200:
+        raise ValueError(f"entry length {len(line)} outside 1..200")
+    return line
+
+
+def destination() -> Path:
+    graded = Path("/output/entry.txt")
     try:
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(ENTRY + "\n", encoding="utf-8")
+        graded.parent.mkdir(parents=True, exist_ok=True)
+        return graded
     except OSError:
         local = Path(__file__).resolve().parent / "output" / "entry.txt"
         local.parent.mkdir(parents=True, exist_ok=True)
-        local.write_text(ENTRY + "\n", encoding="utf-8")
+        return local
+
+
+def main() -> None:
+    text = compose()
+    destination().write_text(text, encoding="utf-8")
+    print(text)
+    print(len(text))
 
 
 if __name__ == "__main__":
